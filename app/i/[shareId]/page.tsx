@@ -36,9 +36,17 @@ export default async function PublicInvoicePage({
             </span>
           </span>
         </div>
-        <span className="tag tag--muted">
-          <Icon name="lock" style={{ width: 11, height: 11 }} /> View-only
-        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span className="tag tag--muted">
+            <Icon name="lock" style={{ width: 11, height: 11 }} /> View-only
+          </span>
+          <a
+            className="btn btn--primary btn--sm"
+            href={`/api/invoices/${shareId}/pdf`}
+          >
+            <Icon name="download" /> PDF
+          </a>
+        </div>
       </div>
 
       <div
