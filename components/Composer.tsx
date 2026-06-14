@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/Icon";
+import { useSpeechInput } from "@/components/useSpeechInput";
 
 const EXAMPLES = [
   "Logo design 5000, two banners at 1500 each, 3 hours of revisions at 800 an hour, plus 18% GST, due in 14 days.",
@@ -16,8 +17,10 @@ export function Composer() {
   const [phase, setPhase] = useState<"idle" | "parsing">("idle");
   const [error, setError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<string[]>([]);
+  const voice = useSpeechInput();
 
   const generate = async () => {
+    voice.stop();
     if (!text.trim()) return;
     setPhase("parsing");
     setError(null);
@@ -43,6 +46,17 @@ export function Composer() {
   };
 
   const busy = phase === "parsing";
+
+  const handleMic = () => {
+    if (busy) return;
+    if (voice.listening) {
+      voice.stop();
+    } else {
+      voice.start((t) =>
+        setText((prev) => (prev.trim() ? prev.trimEnd() + " " : "") + t.trim()),
+      );
+    }
+  };
 
   return (
     <div className="screen">
@@ -110,6 +124,18 @@ export function Composer() {
               minHeight: 110,
             }}
           />
+          {voice.listening && voice.interim && (
+            <div
+              className="field__hint"
+              style={{
+                marginTop: 8,
+                fontStyle: "italic",
+                color: "var(--ink-3)",
+              }}
+            >
+              {voice.interim}
+            </div>
+          )}
           <div
             style={{
               display: "flex",
@@ -118,15 +144,55 @@ export function Composer() {
               marginTop: 12,
             }}
           >
-            <span className="field__hint">{text.length} chars</span>
-            <button
-              className="btn btn--primary"
-              disabled={!text.trim() || busy}
-              onClick={generate}
-            >
-              <Icon name="sparkle" />{" "}
-              {busy ? "Reading your words…" : "Generate"}
-            </button>
+            <span className="field__hint">
+              {voice.listening ? (
+                <span
+                  style={{
+                    display: "inline-flex",
+                    gap: 8,
+                    alignItems: "center",
+                    color: "#c0392b",
+                  }}
+                >
+                  <span className="waveform">
+                    {[10, 18, 7, 22, 12, 20, 9].map((h, i) => (
+                      <i
+                        key={i}
+                        style={{ height: h, animationDelay: `${i * 0.07}s` }}
+                      />
+                    ))}
+                  </span>{" "}
+                  Listening…
+                </span>
+              ) : (
+                `${text.length} chars`
+              )}
+            </span>
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              {voice.supported && (
+                <button
+                  type="button"
+                  className="mic"
+                  data-live={voice.listening ? "1" : "0"}
+                  onClick={handleMic}
+                  disabled={busy}
+                  aria-label={
+                    voice.listening ? "Stop voice input" : "Start voice input"
+                  }
+                  style={{ width: 44, height: 44 }}
+                >
+                  <Icon name="mic" />
+                </button>
+              )}
+              <button
+                className="btn btn--primary"
+                disabled={!text.trim() || busy}
+                onClick={generate}
+              >
+                <Icon name="sparkle" />{" "}
+                {busy ? "Reading your words…" : "Generate"}
+              </button>
+            </div>
           </div>
         </div>
 
