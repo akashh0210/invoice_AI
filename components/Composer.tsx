@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/Icon";
 
@@ -60,7 +61,9 @@ export function Composer() {
             </span>
           </span>
         </div>
-        <span className="tag tag--muted">Step 1 · Describe</span>
+        <Link className="chip" href="/invoices">
+          <Icon name="receipt" /> Invoices
+        </Link>
       </div>
 
       <div
