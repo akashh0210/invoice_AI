@@ -6,7 +6,7 @@ import { SESSION_COOKIE } from "@/lib/auth/cookie";
    no Admin SDK). Real verification happens in server components and route
    handlers via getCurrentUser(). */
 
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/login", "/i"]; // /i/[shareId] is the public, no-auth share page
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

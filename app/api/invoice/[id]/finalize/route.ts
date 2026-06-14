@@ -56,6 +56,18 @@ export async function POST(
     updatedAt: FieldValue.serverTimestamp(),
   });
 
+  // Public, view-only projection backing /i/[shareId]: the invoice itself only —
+  // no ownerUid, aiDraft, sourceText, or editStats. Owner data is minimized.
+  await adminDb()
+    .collection("publicInvoices")
+    .doc(id)
+    .set({
+      ...finalInvoice,
+      status: "finalized",
+      shareId: id,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+
   return NextResponse.json({
     ok: true,
     editStats: { filled: stats.filled, edited: stats.edited },
