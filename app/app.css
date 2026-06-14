@@ -1,0 +1,13 @@
+/* App-shell overrides (imported last). The prototype rendered inside device
+   frames over a --canvas stage; the real app renders screens directly on the
+   paper surface and lets the document scroll. */
+html,
+body {
+  height: auto;
+  min-height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+}

@@ -1,17 +1,29 @@
 {
-  "name": "scaffold_tmp",
+  "name": "invoice-ai",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^2.0.82",
+    "@ai-sdk/google": "^2.0.75",
+    "@ai-sdk/openai": "^2.0.107",
+    "@react-pdf/renderer": "^4.5.1",
+    "ai": "^5.0.201",
+    "firebase": "^12.14.0",
+    "firebase-admin": "^14.0.0",
+    "nanoid": "^5.1.11",
     "next": "16.2.9",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -20,7 +32,10 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
+    "server-only": "^0.0.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.22.4",
+    "typescript": "^5",
+    "vitest": "^4.1.8"
   }
 }

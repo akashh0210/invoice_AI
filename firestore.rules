@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A user can read/write only their own business defaults.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // The owner's working invoice docs — owner-only. (Server writes go via the
+    // Admin SDK, which bypasses these rules.)
+    match /invoices/{id} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == resource.data.ownerUid;
+      allow create: if request.auth != null
+                    && request.auth.uid == request.resource.data.ownerUid;
+    }
+
+    // View-only share projections: anyone with the unguessable id can read a
+    // single doc, but nobody can enumerate them, and clients cannot write.
+    match /publicInvoices/{shareId} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}
