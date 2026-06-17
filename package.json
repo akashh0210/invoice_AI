@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
+  },
+  "overrides": {
+    "jose": "^4.15.9"
   },
   "scripts": {
     "dev": "next dev",
