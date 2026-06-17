@@ -38,7 +38,14 @@ export async function POST(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const original = invoiceSchema.parse(data.aiDraft ?? data);
+  const originalParsed = invoiceSchema.safeParse(data.aiDraft ?? data);
+  if (!originalParsed.success) {
+    return NextResponse.json(
+      { error: "Stored invoice draft is invalid; please re-create the invoice." },
+      { status: 422 },
+    );
+  }
+  const original = originalParsed.data;
   const aiFields = aiFilledPaths(original);
   const stats = computeEditStats(finalInvoice, original, aiFields);
   const totals = computeTotals(finalInvoice); // never trust client arithmetic
@@ -58,11 +65,14 @@ export async function POST(
 
   // Public, view-only projection backing /i/[shareId]: the invoice itself only —
   // no ownerUid, aiDraft, sourceText, or editStats. Owner data is minimized.
+  // Also drop non-display internal fields (clarifyingQuestions) from the public doc.
+  const publicInvoice: Record<string, unknown> = { ...finalInvoice };
+  delete publicInvoice.clarifyingQuestions;
   await adminDb()
     .collection("publicInvoices")
     .doc(id)
     .set({
-      ...finalInvoice,
+      ...publicInvoice,
       status: "finalized",
       shareId: id,
       updatedAt: FieldValue.serverTimestamp(),

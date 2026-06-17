@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { adminDb } from "@/lib/firebase/admin";
 import { extractInvoice } from "@/lib/ai/extractInvoice";
 import { buildInvoice, type BusinessDefaults } from "@/lib/invoice/postprocess";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 /* POST /api/invoice/parse
    Auth → load business defaults → AI extraction → server-side assembly
@@ -23,6 +24,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { error: "Describe the work you want to invoice." },
       { status: 400 },
+    );
+  }
+  if (text.length > 4000) {
+    return NextResponse.json(
+      { error: "That description is too long — keep it under 4000 characters." },
+      { status: 400 },
+    );
+  }
+
+  // Per-user rate limit — protects the shared Gemini free-tier quota (availability), not just cost.
+  const rl = await checkRateLimit(user.uid);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `You're going a bit fast — try again in ${rl.retryAfterSec}s.` },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } },
     );
   }
 

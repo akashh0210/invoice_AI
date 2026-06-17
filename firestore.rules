@@ -11,10 +11,19 @@ service cloud.firestore {
     // The owner's working invoice docs — owner-only. (Server writes go via the
     // Admin SDK, which bypasses these rules.)
     match /invoices/{id} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == resource.data.ownerUid;
+      allow read, delete: if request.auth != null
+                          && request.auth.uid == resource.data.ownerUid;
       allow create: if request.auth != null
                     && request.auth.uid == request.resource.data.ownerUid;
+      // ownerUid is immutable on update — an owner can't reassign their invoice.
+      allow update: if request.auth != null
+                    && request.auth.uid == resource.data.ownerUid
+                    && request.resource.data.ownerUid == resource.data.ownerUid;
+    }
+
+    // Per-user rate-limit counters — written only via the Admin SDK, never by clients.
+    match /rateLimits/{uid} {
+      allow read, write: if false;
     }
 
     // View-only share projections: anyone with the unguessable id can read a
