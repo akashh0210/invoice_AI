@@ -134,7 +134,7 @@ and past dates, ambiguous quantities, currency overrides, garbage input, and mor
 
 ## 🗺️ Roadmap
 
-Conscious V1 simplifications and the next phase are tracked in [`ROADMAP.md`](./ROADMAP.md) —
+Conscious V1 simplifications and the next phase are tracked in [`docs/ROADMAP.md`](./docs/ROADMAP.md) —
 notably share-link expiry/revocation, full GST compliance, Hinglish voice, and logo upload.
 
 ---
